@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vương Quốc Toán Học – Lớp 2</title>
-  <meta name="claude:search" content="Trang học Toán lớp 2 tập 1 theo sách Kết nối tri thức với cuộc sống: bài học, luyện tập, trò chơi, bài kiểm tra và huy hiệu. Có nhạc nền và âm thanh đúng sai. Gồm các chủ đề và trò chơi toán tiểu học cho học sinh lớp 2.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%89%3C/text%3E%3C/svg%3E">
   <style>
 :root {
@@ -352,7 +351,6 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
       <a href="#parent" data-page="parent">Góc phụ huynh</a>
     </nav>
     <div class="top-actions">
-      <button class="icon-btn sound-btn" data-act="toggleSound" id="soundBtn" aria-label="Bật/tắt âm thanh">🔊</button>
       <button class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">☰</button>
     </div>
   </header>
@@ -1355,72 +1353,6 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
     </svg>`;
   }
 
-  // ---------- Âm thanh ----------
-  function speak(text) {
-    if (!state.sound || !('speechSynthesis' in window)) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(String(text).replace(/\n/g, '. '));
-      u.lang = 'vi-VN';
-      u.rate = 0.9;
-      const v = speechSynthesis.getVoices().find((x) => /^vi/i.test(x.lang));
-      if (v) u.voice = v;
-      speechSynthesis.speak(u);
-    } catch (e) { /* trình duyệt không hỗ trợ */ }
-  }
-  function stopSpeak() {
-    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ }
-  }
-  let audioCtx = null;
-  function beep(freq, dur) {
-    if (!state.sound) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.frequency.value = freq; g.gain.value = 0.08;
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + dur);
-    } catch (e) { /* không có âm thanh */ }
-  }
-  // ---------- Nhạc nền và ghi âm đúng/sai ----------
-  const BGM_VOL = 0.25, BGM_DUCK = 0.08;
-  const BGM = new Audio('audio/nhac-nen.mp3');
-  BGM.loop = true; BGM.volume = BGM_VOL; BGM.preload = 'auto';
-  const SFX_DUNG = ['audio/dung-chuong.mp3', 'audio/dung-giong.mp3'];
-  const SFX_SAI = ['audio/sai-giong.mp3'];
-  let sfxNow = null;
-  function playBgm() {
-    if (!state.sound) return;
-    BGM.play().catch(() => { /* bị chặn: sẽ thử lại khi người dùng chạm vào trang */ });
-  }
-  function stopBgm() { BGM.pause(); }
-  function stopSfx() {
-    if (sfxNow) { sfxNow.onended = null; sfxNow.pause(); sfxNow = null; }
-    BGM.volume = BGM_VOL;
-  }
-  function playSeq(files) {
-    if (!state.sound) return;
-    stopSfx();
-    BGM.volume = BGM_DUCK;
-    let i = 0;
-    const next = () => {
-      if (i >= files.length) { sfxNow = null; BGM.volume = BGM_VOL; return; }
-      const a = new Audio(files[i++]);
-      sfxNow = a;
-      a.onended = next;
-      a.play().catch(next);
-    };
-    next();
-  }
-  function playCorrect() { playSeq(SFX_DUNG); }
-  function playWrong() { playSeq(SFX_SAI); }
-  function toggleSound() {
-    state.sound = !state.sound;
-    save();
-    $('#soundBtn').textContent = state.sound ? '🔊' : '🔇';
-    if (state.sound) playBgm();
-    else { stopBgm(); stopSfx(); stopSpeak(); }
-  }
 
   // ---------- Điều hướng ----------
   function render() {
@@ -1785,8 +1717,6 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
         <h2>📖 Kiến thức cần nhớ</h2>
         <p class="know">${esc(lesson.know)}</p>
         <ol class="steps">${lesson.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-        <button class="btn ghost" data-act="speak" data-text="${esc(lesson.know + ' ' + lesson.steps.join('. '))}">🔊 Nghe đọc</button>
-        <button class="btn ghost" data-act="stopSpeak">⏹ Dừng đọc</button>
       </section>
 
       <section class="card">
@@ -1992,8 +1922,6 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
     $('#sfb').innerHTML = ok
       ? '<div class="good-msg">🎉 Đúng rồi! Em khởi động tốt lắm!</div>'
       : '<div class="soft-msg">😊 Không sao nhé! Đáp án đúng là ' + esc(ch.starter.ans) + '. Em thử câu luyện tập bên dưới nhé!</div>';
-    if (ok) playCorrect();
-    else playWrong();
   }
 
   // ---------- Bài luyện tập ----------
@@ -2154,7 +2082,7 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
           <div class="mini" id="mini">${owlSVG('think')}</div>
           ${q.clock ? clockSVG(q.clock.h, q.clock.m) : ''}
           ${q.svgHtml ? `<div class="qsvg" style="text-align:center;margin:8px 0">${q.svgHtml}</div>` : ''}
-          <p class="prompt">${esc(q.q)} <button class="icon-btn-sm" data-act="speak" data-text="${esc(q.q)}" aria-label="Nghe câu hỏi">🔊</button></p>
+          <p class="prompt">${esc(q.q)}</p>
           ${answerArea(q)}
           <div id="fb" class="feedback" aria-live="polite"></div>
           <div class="qfoot">
@@ -2278,14 +2206,12 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
         ? '<div class="soft-msg">🏅 5 câu liên tiếp! Em giỏi quá!</div>' : '';
       showFb(`<div class="good-msg">🎉 Tuyệt vời! Em làm đúng rồi!</div><div class="burst">✨⭐✨</div>${extra}`);
       setMood('cheer');
-      playCorrect();
       showNext();
       return;
     }
 
     Q.streak = 0;
     Q.rec[Q.i] = { ok: false, first: Q.firstOk, given, q };
-    playWrong();
     markOptions('', given);
     if (mode === 'practice' && Q.attempts < 2) {
       setMood('encourage');
@@ -2340,14 +2266,12 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
         ${review}
         <div class="actions">${out.actions || ''}</div>
       </div>`;
-    if (cfg.mode === 'practice') speak('Chúc mừng em đã hoàn thành bài học!');
   }
 
   function exitQuiz() {
     if (!Q) return;
     const c = Q.cfg;
     Q = null;
-    stopSpeak();
     if (c.onExit) c.onExit();
     else location.hash = c.exitHash || '#home';
   }
@@ -2373,9 +2297,6 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
       case 'retry': drawQuiz(); break;
       case 'exitQuiz': exitQuiz(); break;
       case 'restart': if (Q) Q.cfg.restart(); break;
-      case 'speak': speak(el.dataset.text); break;
-      case 'stopSpeak': stopSpeak(); break;
-      case 'toggleSound': toggleSound(); break;
       case 'menu': document.body.classList.toggle('menu-open'); break;
       case 'startPractice': startPractice(+el.dataset.id); break;
       case 'startGame': startGame(+el.dataset.id); break;
@@ -2393,12 +2314,8 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
     if (e.key === 'Enter' && e.target && e.target.id === 'ans') quizAnswer(e.target.value);
   });
 
-  window.addEventListener('hashchange', () => { stopSpeak(); render(); });
+  window.addEventListener('hashchange', () => { render(); });
 
-  $('#soundBtn').textContent = state.sound ? '🔊' : '🔇';
-  ['pointerdown', 'keydown'].forEach((ev) =>
-    document.addEventListener(ev, () => { if (state.sound && BGM.paused) playBgm(); }));
-  playBgm();
   render();
 })();
 
