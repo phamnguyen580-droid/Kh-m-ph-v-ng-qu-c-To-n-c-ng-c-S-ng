@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vương Quốc Toán Học – Lớp 2</title>
+  <meta name="claude:search" content="Trang học Toán lớp 2 tập 1 theo sách Kết nối tri thức với cuộc sống: bài học, luyện tập, trò chơi, bài kiểm tra và huy hiệu. Có nhạc nền và âm thanh đúng sai. Gồm các chủ đề và trò chơi toán tiểu học cho học sinh lớp 2.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%89%3C/text%3E%3C/svg%3E">
   <style>
 :root {
@@ -360,7 +361,7 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
 
   <footer class="footer">
     <div>Mỗi ngày một chút – Giỏi Toán thật vui! 🦉</div>
-    <div class="credit">Sản phẩm của cô Nguyễn Thị Sương – Trường Tiểu học Dỗ Thúc Tịnh – Xã Hoà Tiến – Thành phố Đà Nẵng</div>
+    <div class="credit">Sản phẩm của cô Nguyễn Thị Sương – Trường Tiểu học Đỗ Thúc Tịnh – Xã Hoà Tiến – Thành phố Đà Nẵng</div>
   </footer>
 
   <script>
@@ -1381,11 +1382,44 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
       o.start(); o.stop(audioCtx.currentTime + dur);
     } catch (e) { /* không có âm thanh */ }
   }
+  // ---------- Nhạc nền và ghi âm đúng/sai ----------
+  const BGM_VOL = 0.25, BGM_DUCK = 0.08;
+  const BGM = new Audio('audio/nhac-nen.mp3');
+  BGM.loop = true; BGM.volume = BGM_VOL; BGM.preload = 'auto';
+  const SFX_DUNG = ['audio/dung-chuong.mp3', 'audio/dung-giong.mp3'];
+  const SFX_SAI = ['audio/sai-giong.mp3'];
+  let sfxNow = null;
+  function playBgm() {
+    if (!state.sound) return;
+    BGM.play().catch(() => { /* bị chặn: sẽ thử lại khi người dùng chạm vào trang */ });
+  }
+  function stopBgm() { BGM.pause(); }
+  function stopSfx() {
+    if (sfxNow) { sfxNow.onended = null; sfxNow.pause(); sfxNow = null; }
+    BGM.volume = BGM_VOL;
+  }
+  function playSeq(files) {
+    if (!state.sound) return;
+    stopSfx();
+    BGM.volume = BGM_DUCK;
+    let i = 0;
+    const next = () => {
+      if (i >= files.length) { sfxNow = null; BGM.volume = BGM_VOL; return; }
+      const a = new Audio(files[i++]);
+      sfxNow = a;
+      a.onended = next;
+      a.play().catch(next);
+    };
+    next();
+  }
+  function playCorrect() { playSeq(SFX_DUNG); }
+  function playWrong() { playSeq(SFX_SAI); }
   function toggleSound() {
     state.sound = !state.sound;
     save();
     $('#soundBtn').textContent = state.sound ? '🔊' : '🔇';
-    if (!state.sound) stopSpeak();
+    if (state.sound) playBgm();
+    else { stopBgm(); stopSfx(); stopSpeak(); }
   }
 
   // ---------- Điều hướng ----------
@@ -1958,8 +1992,8 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
     $('#sfb').innerHTML = ok
       ? '<div class="good-msg">🎉 Đúng rồi! Em khởi động tốt lắm!</div>'
       : '<div class="soft-msg">😊 Không sao nhé! Đáp án đúng là ' + esc(ch.starter.ans) + '. Em thử câu luyện tập bên dưới nhé!</div>';
-    if (ok) { beep(880, 0.15); speak('Đúng rồi! Em làm tốt lắm!'); }
-    else beep(220, 0.2);
+    if (ok) playCorrect();
+    else playWrong();
   }
 
   // ---------- Bài luyện tập ----------
@@ -2244,15 +2278,14 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
         ? '<div class="soft-msg">🏅 5 câu liên tiếp! Em giỏi quá!</div>' : '';
       showFb(`<div class="good-msg">🎉 Tuyệt vời! Em làm đúng rồi!</div><div class="burst">✨⭐✨</div>${extra}`);
       setMood('cheer');
-      beep(880, 0.15);
-      speak('Tuyệt vời! Em làm đúng rồi!');
+      playCorrect();
       showNext();
       return;
     }
 
     Q.streak = 0;
     Q.rec[Q.i] = { ok: false, first: Q.firstOk, given, q };
-    beep(220, 0.2);
+    playWrong();
     markOptions('', given);
     if (mode === 'practice' && Q.attempts < 2) {
       setMood('encourage');
@@ -2363,6 +2396,9 @@ h1 { background: none; -webkit-background-clip: border-box; background-clip: bor
   window.addEventListener('hashchange', () => { stopSpeak(); render(); });
 
   $('#soundBtn').textContent = state.sound ? '🔊' : '🔇';
+  ['pointerdown', 'keydown'].forEach((ev) =>
+    document.addEventListener(ev, () => { if (state.sound && BGM.paused) playBgm(); }));
+  playBgm();
   render();
 })();
 
