@@ -9,7 +9,7 @@ Website học Toán lớp 2, học kì 1, bám theo sách *Toán 2 tập 1 – K
 
 Không cần cài đặt, không cần mạng. Tiến độ học được lưu trong trình duyệt (localStorage) của chính thiết bị đó.
 
-Website không có âm thanh.
+Âm thanh: nhạc nền (`audio/nhac-nen.mp3`) lặp liên tục với âm lượng nhỏ. Khi làm đúng, website phát tiếng chuông và giọng đọc "đúng". Khi làm sai, website phát giọng đọc "sai". Nút 🔊 bật/tắt âm thanh. Trình duyệt chỉ cho phát nhạc sau khi học sinh chạm hoặc bấm vào trang lần đầu.
 
 ## Cấu trúc
 
@@ -19,6 +19,7 @@ css/style.css     Giao diện
 js/data.js        Nội dung: bài học, ngân hàng câu hỏi, trò chơi, bài kiểm tra
 js/app.js         Logic: điều hướng, bài tập, chấm điểm, lưu tiến độ, âm thanh
 README.md         Tài liệu này
+audio/            Nhạc nền và ghi âm đúng/sai (mp3)
 ```
 
 Website không dùng thư viện bên ngoài và không cần bước build.
